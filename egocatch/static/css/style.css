@@ -224,7 +224,11 @@ h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.
 
 /* Take parts away */
 
-.bench-stage { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.5rem, 1vw, 0.75rem); }
+.bench-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 2rem; margin: -0.5rem 0 1.25rem; }
+.bench-top .section-lead { margin: 0; }
+/* Row 1: the full system and the changed system on the same throw. Row 2: what changed, under the reference clip,
+   and the conditions to pick from, under the clip they change. */
+.bench-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem clamp(0.5rem, 1vw, 0.75rem); align-items: start; }
 .bench-media { position: relative; overflow: hidden; border-radius: 6px; background: var(--surface); }
 .bench-media video { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .bench-stage figcaption { margin-top: 0.45rem; color: var(--ink); font-size: 0.9375rem; font-weight: 600; }
@@ -247,25 +251,17 @@ h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.
 .mark.shown { opacity: 1; }
 .mark.lost { background: #fff; color: #16191d; box-shadow: inset 0 0 0 1px #16191d; }
 
-.bench-under { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: start; margin-top: 0.75rem; min-height: 2.6rem; }
-.bench-note { margin: 0; max-width: 46rem; font-size: 0.9375rem; line-height: 1.4; }
+.bench-note { margin: 0; padding-right: 1rem; font-size: 0.9375rem; line-height: 1.5; }
+.bench-note strong { color: var(--ink); font-weight: 600; }
 
-.bench-how { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.5rem, 1vw, 0.75rem); margin-top: 0.75rem; }
-.bench-how[hidden] { display: none; }
-.bench-how video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: #000; }
-.how-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #0f1114; border: 1px solid var(--rule); }
-.how-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
-.how-stage canvas:active { cursor: grabbing; }
 
-/* Without WebGL a recording of the 3D view stands in for it, and the caption trades its drag hint for a note. */
+/* Without WebGL a recording of the 3D view ("One catch") stands in for it, and the caption trades its drag hint for a note. */
 .probe-recording { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0f1114; }
 .webgl-note { display: none; }
 .no-webgl .drag-hint { display: none; }
 .no-webgl .webgl-note { display: inline; }
-.bench-how figcaption { margin-top: 0.4rem; font-size: 0.8125rem; line-height: 1.4; }
-.bench-how figcaption strong { display: block; color: var(--ink); font-weight: 600; }
 
-.bench-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem 1rem; margin-top: 0.75rem; }
+.bench-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 
 .bench-row {
   display: grid;
@@ -291,6 +287,74 @@ h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.
 .bench-track { grid-column: 1 / -1; display: block; height: 3px; border-radius: 2px; background: var(--rule); }
 .bench-track i { display: block; height: 100%; min-width: 1px; border-radius: 2px; background: var(--chart-neutral); }
 .bench-row[aria-pressed="true"] .bench-track i { background: var(--chart); }
+
+/* The diagram of what an option changes, shown on hover, focus or tap. Blue marks the change; grey is unchanged. */
+.bench { position: relative; }
+.bench-pop {
+  position: absolute;
+  z-index: 20;
+  width: min(30rem, 100%);
+  padding: 0.8rem 0.95rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 10px 30px rgba(10, 14, 20, 0.16);
+  pointer-events: none;
+  animation: pop-in 0.12s ease-out;
+}
+.bench-pop[hidden] { display: none; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .bench-pop { animation: none; } }
+.bench-pop header { display: flex; justify-content: space-between; gap: 1rem; color: var(--ink); font-size: 0.9375rem; }
+.bench-pop header strong { font-weight: 600; }
+.bench-pop header span { font-weight: 600; }
+.bench-pop svg { display: block; width: 100%; height: auto; margin: 0.7rem 0 0.6rem; }
+.bench-pop p { margin: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.45; }
+
+.ba text { font-family: var(--sans); }
+.ba .t { fill: var(--ink); }
+.ba .m { fill: var(--muted); }
+.ba .a { fill: var(--chart); }
+.ba .plain { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; }
+.ba .off { fill: none; stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 4 3; }
+.ba .on { fill: color-mix(in srgb, var(--chart) 12%, var(--paper)); stroke: var(--chart); stroke-width: 1.5; }
+.ba .ln-off, .ba .ln-on, .ba .trail { fill: none; stroke-linejoin: round; }
+.ba .ln-off { stroke: var(--muted); stroke-width: 1.2; }
+.ba .ln-off-h { fill: var(--muted); }
+.ba .ln-on { stroke: var(--chart); stroke-width: 1.6; }
+.ba .ln-on-h { fill: var(--chart); }
+.ba .dash { stroke-dasharray: 4 3; }
+.ba .faded { opacity: 0.55; }
+.ba .n { fill: var(--ink); }
+.ba .n-t { fill: var(--paper); }
+.ba .trail { stroke: var(--muted); stroke-width: 1.1; opacity: 0.6; }
+.ba .obj { fill: var(--chart-neutral); }
+.ba .obj-old { fill: var(--chart-neutral); opacity: 0.35; }
+.ba .obj-soft { fill: var(--chart-neutral); opacity: 0.45; }
+.ba .ball { fill: color-mix(in srgb, var(--chart) 10%, transparent); stroke: var(--chart); stroke-width: 1.6; }
+.ba .seen { fill: none; stroke: var(--chart); stroke-width: 2.6; stroke-linecap: round; }
+.ba .hidden { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 3 3; }
+.ba .ray { stroke: var(--muted); stroke-width: 0.9; stroke-dasharray: 2 3; }
+.ba .cam { fill: var(--ink); }
+.ba .bone { fill: none; stroke: var(--muted); stroke-width: 1; }
+.ba .vec { stroke: var(--muted); stroke-width: 1; }
+.ba .vec-old { stroke: var(--muted); stroke-width: 0.8; opacity: 0.35; }
+.ba .vec-on { stroke: var(--chart); stroke-width: 1.1; }
+.ba .probe { fill: var(--paper); stroke: var(--ink); stroke-width: 1.1; }
+.ba .probe-on { fill: var(--chart); stroke: var(--paper); stroke-width: 0.8; }
+.ba .sep { stroke: var(--rule); stroke-width: 1; }
+.ba .fr { fill: #101317; }
+.ba .fr-floor { fill: #4a5058; }
+.ba .fr-hand { fill: #b7bcc3; }
+.ba .fr-obj { fill: #e4e7ea; }
+.ba .fr-on { fill: none; stroke: var(--chart); stroke-width: 1.6; }
+.ba .ghost { fill: none; stroke: var(--chart); stroke-width: 1.1; stroke-dasharray: 2 2; }
+.ba .head { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+.ba .limb, .ba .limb-on { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ba .limb { stroke: var(--ink); }
+.ba .limb-on { stroke: var(--chart); }
+.ba .joint-on { fill: var(--paper); stroke: var(--chart); stroke-width: 1.6; }
+.ba .floor { stroke: var(--rule); stroke-width: 1.5; }
 
 /* Charts */
 
@@ -342,7 +406,9 @@ h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.
 .chart-data { margin-top: 0.5rem; border: 0; font-size: 0.8125rem; }
 .chart-data summary { padding: 0.15rem 0; color: var(--muted); font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
 .chart-data table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
-.chart-data th, .chart-data td { padding: 0.3rem 0.6rem 0.3rem 0; border-bottom: 1px solid var(--rule); text-align: left; font-weight: 400; }
+.chart-data th, .chart-data td { padding: 0.3rem 0.6rem 0.3rem 0; border-bottom: 1px solid var(--rule); text-align: left; font-weight: 400; vertical-align: bottom; }
+/* Number columns: digits line up and a value never breaks mid-way. The label column keeps normal spacing and may wrap. */
+.chart-data td:not(:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chart-data th { color: var(--muted); }
 
 /* Reach */
@@ -526,7 +592,8 @@ h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.
 
 @media (max-width: 980px) {
   .chart-grid-3 { grid-template-columns: 1fr; }
-  .bench-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bench-note, .bench-list { grid-column: 1 / -1; }
+  .bench-note { padding-right: 0; }
   .chart-sub { min-height: 0; }
   .scrub-views { grid-template-columns: 1fr 1fr; }
   .scrub-robot { grid-column: 1 / -1; grid-row: 1; }
@@ -548,7 +615,6 @@ h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.
   .scrub-probe-stage { flex: none; height: 18rem; }
   .scrub-timeline { flex-direction: column; align-items: stretch; }
   .play { align-self: flex-start; }
-  .bench-under { grid-template-columns: 1fr; gap: 0.5rem; }
   .bench-row { font-size: 0.875rem; }
   .mark { left: 0.3rem; bottom: 0.3rem; padding: 0.1rem 0.25rem; font-size: 0.625rem; }
   .chart-svg .chart-row text.chart-label { font-size: 0.8125rem; }
@@ -564,3 +630,48 @@ h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.
   .map canvas { height: 26rem; }
   .wall { height: 26rem; }
 }
+
+/* Methodology: two vector figures (training stages, networks at test time), the text, then details behind a disclosure */
+
+.method-figure { --green: #4c8a3a; margin: 0; }
+@media (prefers-color-scheme: dark) { .method-figure { --green: #93c97b; } }
+.mf-scroll { overflow-x: auto; }
+.mf { display: block; width: 100%; min-width: 960px; height: auto; font-family: var(--sans); }
+.mf text { fill: var(--ink); }
+.mf .muted { fill: var(--muted); }
+.mf .b { fill: var(--link); }
+.mf .g { fill: var(--green); }
+.mf .num { fill: var(--ink); }
+.mf .num-t { fill: var(--surface); }
+.mf .frame { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+.mf .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+.mf .box-b { fill: color-mix(in srgb, var(--link) 12%, var(--surface)); stroke: var(--link); stroke-width: 1.6; }
+.mf .box-g { fill: color-mix(in srgb, var(--green) 12%, var(--surface)); stroke: var(--green); stroke-width: 1.6; }
+.mf .box-f { fill: var(--paper); stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.mf .snow { fill: none; stroke: var(--link); stroke-width: 1.7; stroke-linecap: round; }
+.mf .ln, .mf .ln-b, .mf .ln-g { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+.mf .ln { stroke: var(--ink); }
+.mf .ln-b { stroke: var(--link); }
+.mf .ln-g { stroke: var(--green); }
+.mf .ln-h { fill: var(--ink); }
+.mf .ln-b-h { fill: var(--link); }
+.mf .ln-g-h { fill: var(--green); }
+.mf .sep { stroke: var(--rule); stroke-width: 1.5; }
+.method-figure + .method-figure { margin-top: 2rem; }
+.method-figure figcaption { margin-top: 0.75rem; }
+.method-figure figcaption strong { color: var(--ink); font-weight: 600; }
+
+.method-details { margin-top: 1.25rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+.method-details summary { cursor: pointer; padding: 0.9rem 1.25rem; font-weight: 600; }
+.method-details[open] summary { border-bottom: 1px solid var(--rule); }
+.details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; padding: 1.25rem; }
+.details-grid h3 { margin-bottom: 0.6rem; }
+.details-grid dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; font-size: 0.9375rem; line-height: 1.45; }
+.details-grid dt { color: var(--muted); }
+.details-grid dd { margin: 0; }
+.rewards { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.rewards td { padding: 0.3rem 0; border-bottom: 1px solid var(--rule); }
+.rewards td:nth-child(2), .rewards td:nth-child(4) { text-align: right; padding-right: 1.25rem; font-variant-numeric: tabular-nums; }
+.rewards td:nth-child(3) { padding-left: 1rem; }
+
+@media (max-width: 760px) { .details-grid { grid-template-columns: 1fr; } }
